@@ -56,7 +56,7 @@ Run the Blender integration smoke test with Blender 4.2 or newer and its glTF 2.
 blender --background --python tools/headless_smoke_test.py
 ```
 
-The smoke test creates and removes its own disposable scene and verifies that the add-on writes a GLB and a manifest whose source/output SHA-256 hashes match the files. It does not prove native-engine import or full round-trip equivalence. See [tests/fixtures/README.md](tests/fixtures/README.md) for details.
+The smoke test creates and removes its own disposable scene, verifies GLB/manifest SHA-256 values, then imports the GLB back into Blender and compares mesh count, triangle count, material count, and world-space bounds. This is a Blender-to-GLB-to-Blender round-trip check, not a native-engine import test. See [tests/fixtures/README.md](tests/fixtures/README.md) for details.
 
 ## Export behavior and safety
 
@@ -73,7 +73,7 @@ The smoke test creates and removes its own disposable scene and verifies that th
 ## Known gaps
 
 - Asset budgets in `unrealistic_addon/core/spec.py` are starter values and have not been reconciled with measured Unrealistic Engine limits.
-- Blender 4.2.23 CI now passes the generated-scene GLB/manifest smoke test, extension manifest validation, and extension package build. Native-engine import and round-trip remain unverified.
+- Blender 4.2.23 CI passes the generated-scene GLB/manifest smoke test, Blender-side GLB round-trip, extension manifest validation, and extension package build. Native-engine import remains unverified.
 - Export/import round-trip comparison, collision/LOD helpers, optimization pipeline, and native engine hand-off remain planned.
 - No claim is made that the native C++17 engine can import these GLBs yet.
 

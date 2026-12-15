@@ -10,7 +10,7 @@ blender --background --python tools/headless_smoke_test.py
 
 The smoke test requires the Blender glTF 2.0 exporter to be available. If the exporter is missing or the Blender operator API differs from the configured preset, the test exits non-zero and reports the error. Do not interpret a skipped or unavailable Blender invocation as a pass.
 
-The test verifies the add-on's local authoring/export path only. It does not verify native engine import, visual equivalence, animation playback, collision handling, LOD behavior, or round-trip preservation.
+The test verifies the local Blender-to-GLB-to-Blender path. After exporting and checking the manifest hashes, it imports the GLB into an empty Blender scene and compares mesh-object count, triangulated face count, material count, and sorted world-space bounding dimensions with the source scene. This is a focused geometry/material smoke check; it does not verify native engine import, pixel/visual equivalence, animation playback, collision handling, or LOD behavior.
 
 The older fixture-based entry point remains available for a user-supplied disposable saved scene:
 

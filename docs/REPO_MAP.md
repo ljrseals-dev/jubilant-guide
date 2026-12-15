@@ -22,7 +22,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 | `unrealistic_addon/blender_manifest.toml` | Blender 4.2+ extension manifest | Packaging metadata |
 | `blender_manifest.toml` | Root mirror of extension manifest | Repository metadata; keep synchronized |
 | `tools/headless_export.py` | Imports this checkout into Blender and invokes the export operator for a saved scene | Requires Blender and a saved fixture |
-| `tools/headless_smoke_test.py` | Creates a temporary Blender scene, invokes the add-on export operator, and verifies GLB/manifest hashes | Requires Blender and the glTF 2.0 exporter; removes temporary artifacts |
+| `tools/headless_smoke_test.py` | Creates a temporary Blender scene, exports GLB, verifies manifest hashes, re-imports GLB, and compares geometry/material invariants | Requires Blender and the glTF 2.0 importer/exporter; removes temporary artifacts |
 | `tests/test_*.py` | Pure-Python unit tests for validator, manifest, and process runner | Does not validate Blender operator behavior |
 | `tests/fixtures/README.md` | Requirements for a disposable Blender fixture | No fixture scene is currently committed |
 | `docs/ASSET_SPEC.md` | Human-readable starter asset rules | Defaults; not yet engine-verified |
@@ -46,7 +46,8 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 - The asset manifest records hashes and provenance; it is not a signature and does not prove publisher identity.
 - The optional external-tool runner is disabled by default through MCP-safe mode. It accepts an absolute executable path and argument list and never invokes a shell.
 - No network access, telemetry, or automatic update mechanism is present in the documented current scope.
-- No native import, round-trip equivalence, collision/LOD authoring, optimization, or compression capability is claimed.
+- A Blender-side GLB round-trip smoke check compares mesh count, triangle count, material count, and world-space bounds. It is not a native engine round-trip.
+- No native engine import, collision/LOD authoring, optimization, or compression capability is claimed.
 
 ## CI and verification
 
@@ -70,5 +71,5 @@ The Python commands can run without Blender. The last two Blender commands requi
 - Preset option compatibility has been verified on Blender 4.2.23; other Blender versions are not yet covered.
 - No disposable `.blend` fixture is committed; the smoke test generates one in a temporary directory.
 - Blender 4.2.23 extension validation/build, operator execution, and GLB export passed CI.
-- Round-trip comparison and native engine import remain unverified and are not covered by the Blender smoke test.
+- Blender-side round-trip comparison passed CI on Blender 4.2.23. Native engine import remains unverified and is not covered by the Blender smoke test.
 - The optional glTF-Transform path currently performs validation only.

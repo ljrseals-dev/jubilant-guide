@@ -74,6 +74,44 @@ def create_fixture(repo_root, temp_root):
     return blend_path
 
 
+
+def geometry_summary(objects):
+    import bpy
+    from mathutils import Vector
+
+    mesh_objects = [obj for obj in objects if obj.type == "MESH"]
+    require(bool(mesh_objects), "No mesh objects found for geometry comparison")
+
+    triangle_count = sum(
+        max(0, len(poly.vertices) - 2)
+        for obj in mesh_objects
+        for poly in obj.data.polygons
+    )
+    vertex_count = sum(len(obj.data.vertices) for obj in mesh_objects)
+    materials = {
+        slot.material.name
+        for obj in mesh_objects
+        for slot in obj.material_slots
+        if slot.material is not None
+    }
+    world_points = [
+        obj.matrix_world @ Vector(corner)
+        for obj in mesh_objects
+        for corner in obj.bound_box
+    ]
+    bounds_min = [min(point[axis] for point in world_points) for axis in range(3)]
+    bounds_max = [max(point[axis] for point in world_points) for axis in range(3)]
+    bounds = sorted(bounds_max[axis] - bounds_min[axis] for axis in range(3))
+
+    return {
+        "mesh_count": len(mesh_objects),
+        "triangle_count": triangle_count,
+        "vertex_count": vertex_count,
+        "material_count": len(materials),
+        "bounds": bounds,
+    }
+
+
 def export_fixture(blend_path):
     import bpy
 
@@ -88,6 +126,7 @@ def export_fixture(blend_path):
     require(addon is not None, "Add-on did not register in export worker")
     require(bpy.context.scene.unreal_asset_name == "Crate",
             "Saved asset name was not restored when the add-on registered")
+    source_summary = geometry_summary(bpy.context.scene.objects)
     addon.preferences.safe_mode = True
     addon.preferences.output_subdir = "assets/source"
 
@@ -118,6 +157,33 @@ def export_fixture(blend_path):
     print("GLB_BYTES", os.path.getsize(glb_path))
     print("MANIFEST_SCHEMA", manifest.get("schema"))
     print("VALIDATION_STATUS", manifest["validation"]["status"])
+
+    # Import the just-exported GLB into an empty scene and compare invariant geometry.
+    require(hasattr(bpy.ops, "import_scene") and hasattr(bpy.ops.import_scene, "gltf"),
+            "Blender glTF 2.0 importer is unavailable")
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    import_result = bpy.ops.import_scene.gltf(filepath=glb_path)
+    require("FINISHED" in import_result,
+            "GLB import did not finish successfully: " + repr(import_result))
+    imported_summary = geometry_summary(bpy.context.scene.objects)
+
+    require(source_summary["mesh_count"] == imported_summary["mesh_count"],
+            "Round-trip mesh object count changed")
+    require(source_summary["triangle_count"] == imported_summary["triangle_count"],
+            "Round-trip triangle count changed")
+    require(source_summary["material_count"] == imported_summary["material_count"],
+            "Round-trip material count changed")
+    require(
+        all(abs(before - after) <= 1e-4
+            for before, after in zip(source_summary["bounds"], imported_summary["bounds"])),
+        "Round-trip world-space bounds changed: "
+        f"{source_summary['bounds']} != {imported_summary['bounds']}",
+    )
+
+    print("BLENDER_GLTF_ROUNDTRIP PASS")
+    print("SOURCE_GEOMETRY", source_summary)
+    print("IMPORTED_GEOMETRY", imported_summary)
 
 
 def main():

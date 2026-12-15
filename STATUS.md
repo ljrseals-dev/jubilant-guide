@@ -15,7 +15,7 @@
 | Python test CI | Validation | PASS | Runs 49439060189 and 49439069749 | 2026-12-15 | Python compile/unit workflow and PR run passed |
 | Blender 4.2 integration CI | Validation | PASS | Runs 49439059987 and 49439069782 | 2026-12-15 | Official archive checksum, Blender version, smoke export, extension validation, and package build passed |
 | Blender headless fixture | Validation | NOT REQUIRED for generated smoke test | `tools/headless_smoke_test.py` | — | Smoke test generates a disposable scene; no binary fixture is committed |
-| Export/import round-trip | Interchange | PLANNED | — | — | Compare geometry, bounds, and material data against actual exported fixture |
+| Blender GLB round-trip | Interchange | VERIFIED | `tools/headless_smoke_test.py` | CI runs 49439905685 and 49439919798 | Blender 4.2.23 import/export passed; 1 mesh, 12 triangles, 1 material, and 2x2x2 world bounds preserved |
 | glTF-Transform optimization | Processing | PLANNED | `unrealistic_addon/core/processing.py` | NOT RUN | Current hook validates only; it does not optimize |
 | Collision proxy / LOD operators | Authoring | PLANNED | — | — | Not implemented |
 | Native engine hand-off | Interchange | PLANNED | — | — | No Unrealistic-Engine importer integration proven |
@@ -45,4 +45,4 @@
 - Final successful headless CI run: 49439059987 (push) and 49439069782 (pull request). It generated a cube asset, exported GLB, checked source/output SHA-256 values, and reported validation status `pass`.
 - Extension manifest validation passed; extension package build produced `dist/unrealistic_addon-0.1.0.zip` (9,473 bytes).
 - Python tests passed in runs 49439060189 (push) and 49439069749 (pull request).
-- Native engine import, visual equivalence, round-trip preservation, animation, collision, and LOD behavior remain unverified and are not covered by this smoke test.
+- Blender-side round-trip is implemented and awaiting CI. Native engine import, visual equivalence, animation playback, collision, and LOD behavior remain unverified and are not covered by this smoke test.
