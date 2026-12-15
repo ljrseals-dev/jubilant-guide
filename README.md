@@ -73,7 +73,7 @@ The smoke test creates and removes its own disposable scene and verifies that th
 ## Known gaps
 
 - Asset budgets in `unrealistic_addon/core/spec.py` are starter values and have not been reconciled with measured Unrealistic Engine limits.
-- The Blender 4.2.23 CI job is configured; its first result is pending. Until it passes, smoke-test and packaging runtime verification remain NOT RUN.
+- Blender 4.2.23 CI now passes the generated-scene GLB/manifest smoke test, extension manifest validation, and extension package build. Native-engine import and round-trip remain unverified.
 - Export/import round-trip comparison, collision/LOD helpers, optimization pipeline, and native engine hand-off remain planned.
 - No claim is made that the native C++17 engine can import these GLBs yet.
 

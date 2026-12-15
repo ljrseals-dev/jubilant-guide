@@ -13,7 +13,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 | `unrealistic_addon/core/spec.py` | Versioned starter limits for prop, character, and environment assets | Pure Python |
 | `unrealistic_addon/core/validator.py` | Validates plain `ObjectInfo` records and creates pass/warn/fail findings | Pure Python; no Blender import |
 | `unrealistic_addon/core/manifest.py` | SHA-256 file hashing, deterministic timestamp support, manifest construction/writing | Python standard library |
-| `unrealistic_addon/core/presets.py` | Named glTF export settings | Pure Python constants; Blender option compatibility still needs runtime verification |
+| `unrealistic_addon/core/presets.py` | Named glTF export settings | Pure Python constants; verified by Blender 4.2.23 CI |
 | `unrealistic_addon/core/processing.py` | Optional external process runner using absolute executable path, argv list, no shell, and timeout | Python standard library; caller controls whether enabled |
 | `unrealistic_addon/scene_extract.py` | Converts Blender objects into validator records | Blender `bpy` and `bmesh` |
 | `unrealistic_addon/operators.py` | Validate/export operators, selection restoration, GLB output and manifest hand-off | Blender runtime |
@@ -49,7 +49,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 
 ## CI and verification
 
-Two workflows still overlap on Python unit-test execution. `python-tests.yml` additionally runs bytecode compilation. `ci.yml` now adds a Blender 4.2.23 integration job: it downloads the official Linux archive, verifies it against the official SHA-256 sidecar, runs the generated-scene smoke test, validates the extension manifest, and builds the extension package. The first Blender job result is pending.
+Two workflows still overlap on Python unit-test execution. `python-tests.yml` additionally runs bytecode compilation. `ci.yml` now adds a Blender 4.2.23 integration job: it downloads the official Linux archive, verifies it against the official SHA-256 sidecar, runs the generated-scene smoke test, validates the extension manifest, and builds the extension package. The Blender 4.2.23 job passes the generated-scene export smoke test, extension manifest validation, and package build.
 
 Commands documented by the repository:
 
@@ -66,8 +66,8 @@ The Python commands can run without Blender. The last two Blender commands requi
 ## Known gaps
 
 - Starter asset limits have not been reconciled against measured native-engine limits.
-- Preset option compatibility has not been verified against a running Blender 4.2+ version.
+- Preset option compatibility has been verified on Blender 4.2.23; other Blender versions are not yet covered.
 - No disposable `.blend` fixture is committed; the smoke test generates one in a temporary directory.
-- Blender extension validation/build, operator execution, and GLB export remain unverified until the new Blender CI job passes.
+- Blender 4.2.23 extension validation/build, operator execution, and GLB export passed CI.
 - Round-trip comparison and native engine import remain unverified and are not covered by the Blender smoke test.
 - The optional glTF-Transform path currently performs validation only.
