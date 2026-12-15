@@ -59,11 +59,21 @@ class UNREAL_OT_export(bpy.types.Operator):
     bl_idname = "unreal.export"
     bl_label = "Validate + Export GLB + Manifest"
 
+    confirm_saved_source: bpy.props.BoolProperty(
+        name="Confirm saved source",
+        description=(
+            "Headless-only assertion that the current scene was saved to the active .blend "
+            "and has not changed since saving"
+        ),
+        default=False,
+        options={"HIDDEN"},
+    )
+
     def execute(self, context):
         if not bpy.data.filepath:
             self.report({"ERROR"}, "Save the .blend first; its hash is required in the manifest")
             return {"CANCELLED"}
-        if bpy.data.is_dirty:
+        if bpy.data.is_dirty and not (bpy.app.background and self.confirm_saved_source):
             self.report({"ERROR"}, "Unsaved scene changes detected. Save the .blend before exporting")
             return {"CANCELLED"}
 

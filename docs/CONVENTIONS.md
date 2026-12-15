@@ -66,7 +66,8 @@ Other current defaults: maximum 128 bones, maximum 4 non-zero vertex-group influ
 ## Error handling and lifecycle
 
 - Blender operators convert caught exceptions into Blender operator error reports and cancellation results.
-- Export refuses unsaved files and dirty scenes because the manifest must hash the saved source state.
+- Export refuses unsaved files. Interactive export also refuses dirty scenes.
+- In background mode only, callers may pass the hidden `confirm_saved_source=True` operator property to assert that the exact active `.blend` has just been saved and the scene has not changed since. This explicit assertion exists because Blender's `bpy.data.is_dirty` does not reliably track script-driven changes; it is not exposed in the UI and does not save the scene for the caller.
 - Export output is constrained to a subdirectory under the saved project directory.
 - The export operator restores the prior selection and active object in a `finally` block.
 - Registration cleanup removes scene properties and unregisters classes in reverse order.

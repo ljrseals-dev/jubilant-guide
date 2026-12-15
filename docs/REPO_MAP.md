@@ -13,7 +13,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 | `unrealistic_addon/core/spec.py` | Versioned starter limits for prop, character, and environment assets | Pure Python |
 | `unrealistic_addon/core/validator.py` | Validates plain `ObjectInfo` records and creates pass/warn/fail findings | Pure Python; no Blender import |
 | `unrealistic_addon/core/manifest.py` | SHA-256 file hashing, deterministic timestamp support, manifest construction/writing | Python standard library |
-| `unrealistic_addon/core/presets.py` | Named glTF export settings | Pure Python constants; Blender option compatibility still needs runtime verification |
+| `unrealistic_addon/core/presets.py` | Named glTF export settings | Pure Python constants; verified by Blender 4.2.23 CI |
 | `unrealistic_addon/core/processing.py` | Optional external process runner using absolute executable path, argv list, no shell, and timeout | Python standard library; caller controls whether enabled |
 | `unrealistic_addon/scene_extract.py` | Converts Blender objects into validator records | Blender `bpy` and `bmesh` |
 | `unrealistic_addon/operators.py` | Validate/export operators, selection restoration, GLB output and manifest hand-off | Blender runtime |
@@ -21,11 +21,12 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 | `unrealistic_addon/__init__.py` | Add-on metadata, registration and unregistration | Blender runtime when `bpy` is available |
 | `unrealistic_addon/blender_manifest.toml` | Blender 4.2+ extension manifest | Packaging metadata |
 | `blender_manifest.toml` | Root mirror of extension manifest | Repository metadata; keep synchronized |
-| `tools/headless_export.py` | Imports this checkout into Blender and invokes the export operator for a saved scene | Requires Blender and a saved fixture |\n| `tools/headless_smoke_test.py` | Creates a temporary Blender scene, invokes the add-on export operator, and verifies GLB/manifest hashes | Requires Blender and the glTF 2.0 exporter; removes temporary artifacts |
+| `tools/headless_export.py` | Imports this checkout into Blender and invokes the export operator for a saved scene | Requires Blender and a saved fixture |
+| `tools/headless_smoke_test.py` | Creates a temporary Blender scene, invokes the add-on export operator, and verifies GLB/manifest hashes | Requires Blender and the glTF 2.0 exporter; removes temporary artifacts |
 | `tests/test_*.py` | Pure-Python unit tests for validator, manifest, and process runner | Does not validate Blender operator behavior |
 | `tests/fixtures/README.md` | Requirements for a disposable Blender fixture | No fixture scene is currently committed |
 | `docs/ASSET_SPEC.md` | Human-readable starter asset rules | Defaults; not yet engine-verified |
-| `.github/workflows/ci.yml` | Existing unit-test CI workflow | Python 3.11 |
+| `.github/workflows/ci.yml` | Core unit tests plus pinned Blender 4.2.23 smoke test, manifest validation, and extension package build | Python 3.11 and Blender 4.2.23 |
 | `.github/workflows/python-tests.yml` | Syntax compilation and unit-test workflow | Python 3.11 |
 
 ## Current data flow
@@ -49,7 +50,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 
 ## CI and verification
 
-Two Python workflows currently exist and overlap on unit-test execution. `python-tests.yml` additionally runs bytecode compilation. Neither workflow installs Blender or runs a Blender integration fixture. Keep both until a deliberate CI consolidation change is reviewed.
+Two workflows still overlap on Python unit-test execution. `python-tests.yml` additionally runs bytecode compilation. `ci.yml` now adds a Blender 4.2.23 integration job: it downloads the official Linux archive, verifies it against the official SHA-256 sidecar, runs the generated-scene smoke test, validates the extension manifest, and builds the extension package. The Blender 4.2.23 job passes the generated-scene export smoke test, extension manifest validation, and package build.
 
 Commands documented by the repository:
 
@@ -66,7 +67,8 @@ The Python commands can run without Blender. The last two Blender commands requi
 ## Known gaps
 
 - Starter asset limits have not been reconciled against measured native-engine limits.
-- Preset option compatibility has not been verified against a running Blender 4.2+ version.
-- No disposable `.blend` fixture is committed.
-- Blender extension validation/build, operator execution, GLB export, round-trip comparison, and native engine import remain unverified.
+- Preset option compatibility has been verified on Blender 4.2.23; other Blender versions are not yet covered.
+- No disposable `.blend` fixture is committed; the smoke test generates one in a temporary directory.
+- Blender 4.2.23 extension validation/build, operator execution, and GLB export passed CI.
+- Round-trip comparison and native engine import remain unverified and are not covered by the Blender smoke test.
 - The optional glTF-Transform path currently performs validation only.

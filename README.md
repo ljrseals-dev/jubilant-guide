@@ -13,7 +13,7 @@ This repository is **not** the native engine runtime. It is Part C.3 of the Unre
 - `tools/headless_export.py` — headless entry point for a saved disposable Blender scene.
 - `tools/headless_smoke_test.py` — creates a disposable scene, runs the add-on export operator, and verifies GLB/manifest hashes under Blender.
 - `tests/` — pure-Python unit tests.
-- `.github/workflows/` — Python syntax/unit-test CI.
+- `.github/workflows/` — Python syntax/unit-test CI plus a pinned Blender 4.2.23 integration, manifest-validation, and extension-package job.
 
 ## Engineering documentation
 
@@ -50,7 +50,7 @@ python -m compileall -q unrealistic_addon tests tools
 python -m unittest discover -s tests -v
 ```
 
-Run the Blender integration smoke test with Blender 4.2 or newer and its glTF 2.0 exporter available:
+Run the Blender integration smoke test with Blender 4.2 or newer and its glTF 2.0 exporter available. CI pins Blender 4.2.23, verifies the official archive against its SHA-256 sidecar, then runs this test and the extension packaging checks:
 
 ```sh
 blender --background --python tools/headless_smoke_test.py
@@ -60,7 +60,8 @@ The smoke test creates and removes its own disposable scene and verifies that th
 
 ## Export behavior and safety
 
-- Save the `.blend` before exporting. Export refuses unsaved scene changes so the source hash cannot silently describe an older file.
+- Save the `.blend` before exporting. Interactive export refuses unsaved scene changes so the source hash cannot silently describe an older file.
+- Headless automation may pass `confirm_saved_source=True` to `bpy.ops.unreal.export` only in background mode, and only after saving the exact current scene to the active `.blend` with no subsequent scene edits. Blender's `bpy.data.is_dirty` is not a reliable indicator for script-driven edits; this flag is an explicit caller assertion, not an automatic save.
 - Asset names must contain letters/digits separated by single underscores.
 - Output must remain inside the saved project's directory.
 - Export requires Blender's glTF 2.0 exporter and verifies that the operator finished and the GLB file exists.
@@ -72,7 +73,7 @@ The smoke test creates and removes its own disposable scene and verifies that th
 ## Known gaps
 
 - Asset budgets in `unrealistic_addon/core/spec.py` are starter values and have not been reconciled with measured Unrealistic Engine limits.
-- Blender smoke test and extension package validation/build have not yet been run in this environment.
+- Blender 4.2.23 CI now passes the generated-scene GLB/manifest smoke test, extension manifest validation, and extension package build. Native-engine import and round-trip remain unverified.
 - Export/import round-trip comparison, collision/LOD helpers, optimization pipeline, and native engine hand-off remain planned.
 - No claim is made that the native C++17 engine can import these GLBs yet.
 
