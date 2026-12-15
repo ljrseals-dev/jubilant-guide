@@ -6,10 +6,10 @@ tagline = "Validate and export assets for Unrealistic Engine"
 maintainer = "Lewis James Seals Jr."
 type = "add-on"
 website = "https://github.com/ljrseals-dev/jubilant-guide"
-tags = ["Import-Export", "3D View"]
+tags = ["Import-Export"]
 blender_version_min = "4.2.0"
 license = ["SPDX:MIT"]
 copyright = ["2026 Lewis James Seals Jr."]
 
 [permissions]
-files = "Read the saved project and write GLB and manifest files inside its project folder"
+files = "Read projects and write GLB and manifest files locally"
