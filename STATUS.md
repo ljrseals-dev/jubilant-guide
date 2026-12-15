@@ -42,6 +42,6 @@
 - Base commit: `fba63079ab0bd8e913df7a65157ed72513641dcf`.
 - PR #3 merged the disposable-scene smoke-test harness at `fba63079ab0bd8e913df7a65157ed72513641dcf`.
 - PR #4 adds Blender 4.2.23 CI, official archive SHA-256 verification, manifest validation, and extension packaging.
-- First Blender 4.2.23 run (workflow 49437380959) verified the official archive checksum and version, then failed at the smoke test because Blender reported the saved scene dirty. An initial reopen-only fix still failed. The harness now records dirty-state transitions and re-saves any load-time changes before export; CI rerun pending.
+- First Blender 4.2.23 run (workflow 49437380959) verified the official archive checksum and version, then failed at the smoke test because Blender reported the saved scene dirty. Blender's bpy.data.is_dirty remains true after programmatic scene edits and save calls in the fixture-generation process. The harness now exports from a fresh Blender process that enables the add-on before loading the saved fixture; CI rerun pending.
 - Blender runtime export and packaging remain NOT VERIFIED until the rerun passes.
 - Native engine import, visual equivalence, round-trip preservation, animation, collision, and LOD behavior remain outside this smoke test.
