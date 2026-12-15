@@ -21,7 +21,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 | `unrealistic_addon/__init__.py` | Add-on metadata, registration and unregistration | Blender runtime when `bpy` is available |
 | `unrealistic_addon/blender_manifest.toml` | Blender 4.2+ extension manifest | Packaging metadata |
 | `blender_manifest.toml` | Root mirror of extension manifest | Repository metadata; keep synchronized |
-| `tools/headless_export.py` | Imports this checkout into Blender and invokes the export operator | Requires Blender and a saved fixture |
+| `tools/headless_export.py` | Imports this checkout into Blender and invokes the export operator for a saved scene | Requires Blender and a saved fixture |\n| `tools/headless_smoke_test.py` | Creates a temporary Blender scene, invokes the add-on export operator, and verifies GLB/manifest hashes | Requires Blender and the glTF 2.0 exporter; removes temporary artifacts |
 | `tests/test_*.py` | Pure-Python unit tests for validator, manifest, and process runner | Does not validate Blender operator behavior |
 | `tests/fixtures/README.md` | Requirements for a disposable Blender fixture | No fixture scene is currently committed |
 | `docs/ASSET_SPEC.md` | Human-readable starter asset rules | Defaults; not yet engine-verified |
