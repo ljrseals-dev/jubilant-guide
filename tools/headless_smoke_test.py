@@ -82,7 +82,13 @@ def main():
         addon_prefs.safe_mode = True
         addon_prefs.output_subdir = "assets/source"
 
-        # Saving preferences is not needed; the operator reads the live preference values.
+        # Reopen the exact saved source so Blender's dirty-state guard observes a clean file.
+        # This also ensures the manifest hashes the scene state that is actually on disk.
+        open_result = bpy.ops.wm.open_mainfile(filepath=blend_path)
+        require("FINISHED" in open_result, "Could not reopen the saved disposable Blender fixture")
+        require(not bpy.data.is_dirty, "Disposable fixture is unexpectedly dirty after reopening")
+
+        # Add-on preferences survive reopening the .blend because they are user preferences.
         export_result = bpy.ops.unreal.export()
         require("FINISHED" in export_result,
                 "Unrealistic export operator did not finish: " + repr(export_result))
