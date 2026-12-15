@@ -13,10 +13,11 @@ if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
 try:
+    import bpy
     import unrealistic_addon
 
     unrealistic_addon.register()
-    result = bpy_result = __import__("bpy").ops.unreal.export()
+    result = bpy.ops.unreal.export()
     print("UNREALISTIC_EXPORT_RESULT", result)
     if "FINISHED" not in result:
         sys.exit(1)
