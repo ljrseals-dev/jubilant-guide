@@ -73,20 +73,27 @@ def main():
         scene.unreal_author = "Unrealistic Add-on Smoke Test"
         scene.unreal_license = "CC0-1.0"
 
-        blend_path = os.path.join(temp_root, "known_good.blend")
-        save_result = bpy.ops.wm.save_as_mainfile(filepath=blend_path)
-        require("FINISHED" in save_result and os.path.isfile(blend_path),
-                "Could not save disposable Blender fixture")
-
         addon_prefs = bpy.context.preferences.addons["unrealistic_addon"].preferences
         addon_prefs.safe_mode = True
         addon_prefs.output_subdir = "assets/source"
 
-        # Reopen the exact saved source so Blender's dirty-state guard observes a clean file.
-        # This also ensures the manifest hashes the scene state that is actually on disk.
+        blend_path = os.path.join(temp_root, "known_good.blend")
+        print("DIRTY_BEFORE_SAVE", bpy.data.is_dirty)
+        save_result = bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+        require("FINISHED" in save_result and os.path.isfile(blend_path),
+                "Could not save disposable Blender fixture")
+        print("DIRTY_AFTER_SAVE", bpy.data.is_dirty)
+
+        # Reopen the exact saved source, then persist any load-time changes before export.
+        # The operator hashes this on-disk source and refuses a dirty in-memory scene.
         open_result = bpy.ops.wm.open_mainfile(filepath=blend_path)
         require("FINISHED" in open_result, "Could not reopen the saved disposable Blender fixture")
-        require(not bpy.data.is_dirty, "Disposable fixture is unexpectedly dirty after reopening")
+        print("DIRTY_AFTER_REOPEN", bpy.data.is_dirty)
+        if bpy.data.is_dirty:
+            resave_result = bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+            require("FINISHED" in resave_result, "Could not re-save the reopened Blender fixture")
+        print("DIRTY_AFTER_FINAL_SAVE", bpy.data.is_dirty)
+        require(not bpy.data.is_dirty, "Disposable fixture remains dirty after final save")
 
         # Add-on preferences survive reopening the .blend because they are user preferences.
         export_result = bpy.ops.unreal.export()
