@@ -1,5 +1,6 @@
 name: ci
 on: [push, pull_request]
+
 jobs:
   core-tests:
     runs-on: ubuntu-latest
@@ -8,5 +9,42 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: python -m unittest discover -s tests -v
-  # Headless Blender job: add once a pinned Blender build + fixture .blend files exist.
-  # blender --background tests/fixtures/good.blend --python tools/headless_export.py
+
+  blender-4-2-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BLENDER_VERSION: "4.2.23"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify official Blender release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          release_url="https://download.blender.org/release/Blender4.2"
+          curl --fail --location --retry 3 --output "$archive" "$release_url/$archive"
+          curl --fail --location --retry 3 --output "blender-${BLENDER_VERSION}.sha256" "$release_url/blender-${BLENDER_VERSION}.sha256"
+          grep -F "  $archive" "blender-${BLENDER_VERSION}.sha256" > blender-linux.sha256
+          test -s blender-linux.sha256
+          sha256sum --check blender-linux.sha256
+          tar -xf "$archive"
+
+      - name: Confirm Blender version
+        run: |
+          "./blender-${BLENDER_VERSION}-linux-x64/blender" --version | head -n 1 | grep -F "Blender ${BLENDER_VERSION}"
+
+      - name: Run generated-scene GLB export smoke test
+        run: |
+          "./blender-${BLENDER_VERSION}-linux-x64/blender" --background --factory-startup --python tools/headless_smoke_test.py
+
+      - name: Validate Blender extension manifest
+        run: |
+          "./blender-${BLENDER_VERSION}-linux-x64/blender" --command extension validate unrealistic_addon
+
+      - name: Build Blender extension package
+        run: |
+          mkdir -p dist
+          "./blender-${BLENDER_VERSION}-linux-x64/blender" --command extension build --source-dir unrealistic_addon --output-dir dist
+          find dist -maxdepth 1 -type f -name '*.zip' -print -quit | grep -q .

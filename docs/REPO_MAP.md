@@ -25,7 +25,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 | `tests/test_*.py` | Pure-Python unit tests for validator, manifest, and process runner | Does not validate Blender operator behavior |
 | `tests/fixtures/README.md` | Requirements for a disposable Blender fixture | No fixture scene is currently committed |
 | `docs/ASSET_SPEC.md` | Human-readable starter asset rules | Defaults; not yet engine-verified |
-| `.github/workflows/ci.yml` | Existing unit-test CI workflow | Python 3.11 |
+| `.github/workflows/ci.yml` | Core unit tests plus pinned Blender 4.2.23 smoke test, manifest validation, and extension package build | Python 3.11 and Blender 4.2.23 |
 | `.github/workflows/python-tests.yml` | Syntax compilation and unit-test workflow | Python 3.11 |
 
 ## Current data flow
@@ -49,7 +49,7 @@ The native engine is maintained separately in `ljrseals-dev/Unrealistic-Engine`.
 
 ## CI and verification
 
-Two Python workflows currently exist and overlap on unit-test execution. `python-tests.yml` additionally runs bytecode compilation. Neither workflow installs Blender or runs a Blender integration fixture. Keep both until a deliberate CI consolidation change is reviewed.
+Two workflows still overlap on Python unit-test execution. `python-tests.yml` additionally runs bytecode compilation. `ci.yml` now adds a Blender 4.2.23 integration job: it downloads the official Linux archive, verifies it against the official SHA-256 sidecar, runs the generated-scene smoke test, validates the extension manifest, and builds the extension package. The first Blender job result is pending.
 
 Commands documented by the repository:
 
@@ -67,6 +67,7 @@ The Python commands can run without Blender. The last two Blender commands requi
 
 - Starter asset limits have not been reconciled against measured native-engine limits.
 - Preset option compatibility has not been verified against a running Blender 4.2+ version.
-- No disposable `.blend` fixture is committed.
-- Blender extension validation/build, operator execution, GLB export, round-trip comparison, and native engine import remain unverified.
+- No disposable `.blend` fixture is committed; the smoke test generates one in a temporary directory.
+- Blender extension validation/build, operator execution, and GLB export remain unverified until the new Blender CI job passes.
+- Round-trip comparison and native engine import remain unverified and are not covered by the Blender smoke test.
 - The optional glTF-Transform path currently performs validation only.
