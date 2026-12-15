@@ -8,7 +8,7 @@
 | Blender scene extraction | Authoring | IMPLEMENTED | `unrealistic_addon/scene_extract.py` | NOT RUN | Requires Blender runtime |
 | Blender validation/export operators | Authoring | IMPLEMENTED | `unrealistic_addon/operators.py` | NOT RUN | Added saved-file, path, asset-name, exporter, result, and error checks |
 | Blender registration cleanup | Authoring | IMPLEMENTED | `unrealistic_addon/__init__.py` | NOT RUN | Scene properties are removed during unregister |
-| Blender extension manifest | Packaging | IMPLEMENTED | `blender_manifest.toml`; existing `LICENSE` | NOT RUN | Metadata follows Blender 4.2+ manifest format; package validation/build not run |
+| Blender extension manifest | Packaging | IMPLEMENTED | `unrealistic_addon/blender_manifest.toml`, root manifest mirror; existing `LICENSE` | NOT RUN | Metadata follows Blender 4.2+ manifest format; package validation/build not run |
 | Headless Blender entry point | Validation | IMPLEMENTED | `tools/headless_export.py` | NOT RUN | Requires Blender and a saved fixture .blend |
 | Python test CI | Validation | IMPLEMENTED | `.github/workflows/python-tests.yml` | NOT RUN | Workflow added; no CI run result recorded yet |
 | Blender headless fixture | Validation | BLOCKED | `tests/fixtures/README.md` | NOT RUN | No redistributable fixture .blend supplied |
