@@ -10,7 +10,7 @@
 | Blender registration cleanup | Authoring | IMPLEMENTED | `unrealistic_addon/__init__.py` | PENDING BLENDER CI | Registration is exercised by smoke test |
 | Blender extension manifest | Packaging | IMPLEMENTED | `unrealistic_addon/blender_manifest.toml`, root mirror; existing `LICENSE` | PENDING BLENDER CI | CI validates manifest and builds extension package |
 | Headless Blender entry point | Validation | IMPLEMENTED | `tools/headless_export.py` | NOT RUN | Requires a user-supplied saved Blender scene |
-| Generated Blender smoke test | Validation | IMPLEMENTED | `tools/headless_smoke_test.py`; `tests/fixtures/README.md` | FIRST RUN FAILED; FIX COMMITTED, RERUN PENDING | Blender 4.2.23 correctly rejected the scene as dirty; smoke test now reopens the saved fixture before export and asserts the clean state |
+| Generated Blender smoke test | Validation | IMPLEMENTED | `tools/headless_smoke_test.py`; `tests/fixtures/README.md` | FIRST RUN FAILED; FIX COMMITTED, RERUN PENDING | Blender 4.2.23 showed that bpy.data.is_dirty remains true for background script edits; export now has an explicit background-only saved-source assertion, and the smoke test uses it |
 | Python test CI | Validation | PASS | Runs 49437380897, 49436761653, and 49436761591 | 2026-12-15 | Compile/unit workflows passed |
 | Blender 4.2 integration CI | Validation | CONFIGURED | `.github/workflows/ci.yml`; run 49437380959 | PENDING RERUN | Official Blender 4.2.23 archive SHA-256 verification and version check passed; first smoke test exposed dirty-scene guard; manifest/package steps were skipped after failure |
 | Blender headless fixture | Validation | NOT REQUIRED for generated smoke test | `tools/headless_smoke_test.py` | — | Smoke test generates a disposable scene; no binary fixture is committed |
@@ -42,6 +42,6 @@
 - Base commit: `fba63079ab0bd8e913df7a65157ed72513641dcf`.
 - PR #3 merged the disposable-scene smoke-test harness at `fba63079ab0bd8e913df7a65157ed72513641dcf`.
 - PR #4 adds Blender 4.2.23 CI, official archive SHA-256 verification, manifest validation, and extension packaging.
-- First Blender 4.2.23 run (workflow 49437380959) verified the official archive checksum and version, then failed at the smoke test because Blender reported the saved scene dirty. Blender's bpy.data.is_dirty remains true after programmatic scene edits and save calls in the fixture-generation process. The harness now exports from a fresh Blender process that enables the add-on before loading the saved fixture; CI rerun pending.
+- First Blender 4.2.23 run (workflow 49437380959) verified the official archive checksum and version, then failed at the smoke test because Blender reported the saved scene dirty. Blender's bpy.data.is_dirty remains true after programmatic scene edits and save calls in the fixture-generation process. The harness exports from a fresh Blender process with the add-on enabled before loading the saved fixture. The export operator retains the interactive dirty-scene refusal; the background-only override requires an explicit caller assertion. CI rerun pending.
 - Blender runtime export and packaging remain NOT VERIFIED until the rerun passes.
 - Native engine import, visual equivalence, round-trip preservation, animation, collision, and LOD behavior remain outside this smoke test.

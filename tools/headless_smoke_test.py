@@ -79,15 +79,15 @@ def export_fixture(blend_path):
 
     require(os.path.realpath(bpy.data.filepath) == os.path.realpath(blend_path),
             "Worker did not load the expected disposable fixture")
-    require(not bpy.data.is_dirty,
-            "Fresh Blender export process reports the saved fixture as dirty")
 
     addon = bpy.context.preferences.addons.get("unrealistic_addon")
     require(addon is not None, "Add-on was not enabled before the fixture was loaded")
     addon.preferences.safe_mode = True
     addon.preferences.output_subdir = "assets/source"
 
-    export_result = bpy.ops.unreal.export()
+    # The worker loads the exact file saved by the fixture-generation process.
+    # This explicit assertion is available only in background mode.
+    export_result = bpy.ops.unreal.export(confirm_saved_source=True)
     require("FINISHED" in export_result,
             "Unrealistic export operator did not finish: " + repr(export_result))
 

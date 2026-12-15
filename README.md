@@ -60,7 +60,8 @@ The smoke test creates and removes its own disposable scene and verifies that th
 
 ## Export behavior and safety
 
-- Save the `.blend` before exporting. Export refuses unsaved scene changes so the source hash cannot silently describe an older file.
+- Save the `.blend` before exporting. Interactive export refuses unsaved scene changes so the source hash cannot silently describe an older file.
+- Headless automation may pass `confirm_saved_source=True` to `bpy.ops.unreal.export` only in background mode, and only after saving the exact current scene to the active `.blend` with no subsequent scene edits. Blender's `bpy.data.is_dirty` is not a reliable indicator for script-driven edits; this flag is an explicit caller assertion, not an automatic save.
 - Asset names must contain letters/digits separated by single underscores.
 - Output must remain inside the saved project's directory.
 - Export requires Blender's glTF 2.0 exporter and verifies that the operator finished and the GLB file exists.
