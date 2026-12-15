@@ -81,7 +81,13 @@ def export_fixture(blend_path):
             "Worker did not load the expected disposable fixture")
 
     addon = bpy.context.preferences.addons.get("unrealistic_addon")
-    require(addon is not None, "Add-on was not enabled before the fixture was loaded")
+    if addon is None:
+        enable_result = bpy.ops.preferences.addon_enable(module="unrealistic_addon")
+        require("FINISHED" in enable_result, "Could not enable unrealistic_addon in export worker")
+        addon = bpy.context.preferences.addons.get("unrealistic_addon")
+    require(addon is not None, "Add-on did not register in export worker")
+    require(bpy.context.scene.unreal_asset_name == "Crate",
+            "Saved asset name was not restored when the add-on registered")
     addon.preferences.safe_mode = True
     addon.preferences.output_subdir = "assets/source"
 
@@ -130,8 +136,6 @@ def main():
             "--background",
             "--factory-startup",
             "--python-use-system-env",
-            "--addons",
-            "unrealistic_addon",
             blend_path,
             "--python",
             os.path.realpath(__file__),
