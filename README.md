@@ -1,13 +1,65 @@
 # Unrealistic Blender Add-on
 
-Validates scenes against the Unrealistic Engine asset spec, exports a locked GLB preset, and writes `asset.manifest.json`
-(source/GLB SHA-256, tool versions, preset, validation report). Part C.3 of the Unrealistic Engine master prompt.
+A dedicated Blender authoring module for Unrealistic Engine. It validates scenes against the current starter asset rules, exports GLB using a named preset, and writes a SHA-256 provenance manifest.
 
-- `unrealistic_addon/core/` — pure Python (validator, manifest, safe process runner, presets). Tested outside Blender.
-- `unrealistic_addon/*.py` — Blender glue (extraction, operators, panel, preferences). **Not yet run in Blender.**
-- `tools/headless_export.py` — CI entry point.
+This repository is **not** the native engine runtime. It is Part C.3 of the Unrealistic Engine ecosystem.
 
-Run tests: `python -m unittest discover -s tests -v`
+## Current capabilities
 
-Security: no network, no telemetry; external programs only via a user-set absolute path with an argv list (never a shell),
-and disabled while MCP-safe mode is on. Review `STATUS.md` before relying on anything here.
+- `unrealistic_addon/core/` — pure-Python asset validation, asset limits, manifest generation, SHA-256 hashing, export presets, and a safe external-process runner.
+- `unrealistic_addon/scene_extract.py` — extracts Blender scene data for validation.
+- `unrealistic_addon/operators.py` — validation and GLB export operators with saved-scene, output-path, asset-name, exporter-availability, and export-result checks.
+- `blender_manifest.toml` — Blender 4.2+ extension metadata. The declared MIT license matches the repository's existing `LICENSE`.
+- `tools/headless_export.py` — headless entry point that imports this checkout and invokes the export operator.
+- `tests/` — pure-Python unit tests.
+- `.github/workflows/python-tests.yml` — syntax compilation and unit-test workflow.
+
+## Blender extension packaging
+
+The extension targets Blender 4.2.0 and newer.
+
+Validate the manifest:
+
+```sh
+blender --command extension validate .
+```
+
+Build the extension package:
+
+```sh
+blender --command extension build --source-dir . --output-dir dist
+```
+
+Install the resulting ZIP in Blender using **Preferences → Get Extensions → Install from Disk** (menu wording may vary by Blender version).
+
+## Tests
+
+Run the pure-Python suite:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The GitHub Actions workflow also runs Python bytecode compilation and the unit suite.
+
+A Blender integration test requires a real disposable fixture scene. See [tests/fixtures/README.md](tests/fixtures/README.md). Until a fixture is present and run in Blender, Blender operator behavior remains **NOT RUN**.
+
+## Export behavior and safety
+
+- Save the `.blend` before exporting. Export refuses unsaved scene changes so the source hash cannot silently describe an older file.
+- Asset names must contain letters/digits separated by single underscores.
+- Output must remain inside the saved project's directory.
+- Export requires Blender's glTF 2.0 exporter and verifies that the operator finished and the GLB file exists.
+- Selection and active-object state are restored after export.
+- Optional glTF-Transform execution requires a user-configured absolute executable path and argument list; it never uses a shell and is disabled in MCP-safe mode.
+- The current external-tool hook runs validation only. It does **not** yet perform optimization or compression.
+- No network access, telemetry, or automatic updates are included.
+
+## Known gaps
+
+- Asset budgets in `unrealistic_addon/core/spec.py` are starter values and have not been reconciled with measured Unrealistic Engine limits.
+- No committed Blender fixture exists yet; headless Blender export and round-trip checks are NOT RUN.
+- Export/import round-trip comparison, collision/LOD helpers, optimization pipeline, and native engine hand-off remain planned.
+- No claim is made that the native C++17 engine can import these GLBs yet.
+
+See [STATUS.md](STATUS.md) for the feature ledger and current verification state.
