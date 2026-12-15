@@ -9,7 +9,7 @@ This repository is **not** the native engine runtime. It is Part C.3 of the Unre
 - `unrealistic_addon/core/` — pure-Python asset validation, asset limits, manifest generation, SHA-256 hashing, export presets, and a safe external-process runner.
 - `unrealistic_addon/scene_extract.py` — extracts Blender scene data for validation.
 - `unrealistic_addon/operators.py` — validation and GLB export operators with saved-scene, output-path, asset-name, exporter-availability, and export-result checks.
-- `blender_manifest.toml` — Blender 4.2+ extension metadata. The declared MIT license matches the repository's existing `LICENSE`.
+- `unrealistic_addon/blender_manifest.toml` — canonical Blender 4.2+ extension manifest beside the add-on package entry point. The root `blender_manifest.toml` is kept in sync as repository metadata. Both declare the existing MIT license.
 - `tools/headless_export.py` — headless entry point that imports this checkout and invokes the export operator.
 - `tests/` — pure-Python unit tests.
 - `.github/workflows/python-tests.yml` — syntax compilation and unit-test workflow.
@@ -21,13 +21,13 @@ The extension targets Blender 4.2.0 and newer.
 Validate the manifest:
 
 ```sh
-blender --command extension validate .
+blender --command extension validate unrealistic_addon
 ```
 
 Build the extension package:
 
 ```sh
-blender --command extension build --source-dir . --output-dir dist
+blender --command extension build --source-dir unrealistic_addon --output-dir dist
 ```
 
 Install the resulting ZIP in Blender using **Preferences → Get Extensions → Install from Disk** (menu wording may vary by Blender version).
