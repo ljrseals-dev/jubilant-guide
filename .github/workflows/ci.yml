@@ -25,9 +25,9 @@ jobs:
           archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
           checksum="blender-${BLENDER_VERSION}.sha256"
           downloaded=false
-          for release_url in "https://mirror.blender.org/release/Blender4.2" "https://download.blender.org/release/Blender4.2"; do
-            if curl --fail --location --retry 3 --retry-all-errors --retry-delay 2 --output "$archive" "$release_url/$archive" \
-              && curl --fail --location --retry 3 --retry-all-errors --retry-delay 2 --output "$checksum" "$release_url/$checksum"; then
+          for release_url in "https://download.blender.org/release/Blender4.2" "https://mirror.blender.org/release/Blender4.2"; do
+            if curl --fail --location --connect-timeout 15 --max-time 240 --retry 3 --retry-all-errors --retry-delay 2 --output "$archive" "$release_url/$archive" \
+              && curl --fail --location --connect-timeout 15 --max-time 30 --retry 3 --retry-all-errors --retry-delay 2 --output "$checksum" "$release_url/$checksum"; then
               downloaded=true
               break
             fi
