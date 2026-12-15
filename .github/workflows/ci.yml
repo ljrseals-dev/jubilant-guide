@@ -23,9 +23,16 @@ jobs:
         run: |
           set -euo pipefail
           archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          release_url="https://download.blender.org/release/Blender4.2"
-          curl --fail --location --retry 3 --output "$archive" "$release_url/$archive"
-          curl --fail --location --retry 3 --output "blender-${BLENDER_VERSION}.sha256" "$release_url/blender-${BLENDER_VERSION}.sha256"
+          checksum="blender-${BLENDER_VERSION}.sha256"
+          downloaded=false
+          for release_url in "https://mirror.blender.org/release/Blender4.2" "https://download.blender.org/release/Blender4.2"; do
+            if curl --fail --location --retry 3 --retry-all-errors --retry-delay 2 --output "$archive" "$release_url/$archive" \
+              && curl --fail --location --retry 3 --retry-all-errors --retry-delay 2 --output "$checksum" "$release_url/$checksum"; then
+              downloaded=true
+              break
+            fi
+          done
+          test "$downloaded" = true
           grep -F "  $archive" "blender-${BLENDER_VERSION}.sha256" > blender-linux.sha256
           test -s blender-linux.sha256
           sha256sum --check blender-linux.sha256
