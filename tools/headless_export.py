@@ -1,15 +1,32 @@
-"""blender --background scene.blend --python tools/headless_export.py
-Exits non-zero if validation or export fails. Intended for CI (NOT RUN until Blender is available)."""
-import sys
+"""Run the add-on in Blender without relying on a pre-installed extension.
 
-import bpy
+Usage:
+  blender --background fixture.blend --python tools/headless_export.py
+Run from the repository root. Exit 0 only when the add-on export finishes.
+"""
+import os
+import sys
+import traceback
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 try:
-    bpy.ops.preferences.addon_enable(module="unrealistic_addon")
-except Exception as e:  # noqa
-    print(f"addon enable failed: {e}")
-    sys.exit(2)
+    import unrealistic_addon
 
-result = bpy.ops.unreal.export()
-print("RESULT", result)
-sys.exit(0 if result == {"FINISHED"} else 1)
+    unrealistic_addon.register()
+    result = bpy_result = __import__("bpy").ops.unreal.export()
+    print("UNREALISTIC_EXPORT_RESULT", result)
+    if "FINISHED" not in result:
+        sys.exit(1)
+except SystemExit:
+    raise
+except Exception:
+    traceback.print_exc()
+    sys.exit(2)
+finally:
+    try:
+        unrealistic_addon.unregister()
+    except Exception:
+        pass
