@@ -15,7 +15,7 @@
 | Python test CI | Validation | PASS | Runs 49439060189 and 49439069749 | 2026-12-15 | Python compile/unit workflow and PR run passed |
 | Blender 4.2 integration CI | Validation | PASS | Runs 49439059987 and 49439069782 | 2026-12-15 | Official archive checksum, Blender version, smoke export, extension validation, and package build passed |
 | Blender headless fixture | Validation | NOT REQUIRED for generated smoke test | `tools/headless_smoke_test.py` | — | Smoke test generates a disposable scene; no binary fixture is committed |
-| Blender GLB round-trip | Interchange | IMPLEMENTED; CI PENDING | `tools/headless_smoke_test.py` | PENDING | Imports the exported GLB into Blender and compares mesh count, triangle count, material count, and world-space bounds |
+| Blender GLB round-trip | Interchange | VERIFIED | `tools/headless_smoke_test.py` | CI runs 49439905685 and 49439919798 | Blender 4.2.23 import/export passed; 1 mesh, 12 triangles, 1 material, and 2x2x2 world bounds preserved |
 | glTF-Transform optimization | Processing | PLANNED | `unrealistic_addon/core/processing.py` | NOT RUN | Current hook validates only; it does not optimize |
 | Collision proxy / LOD operators | Authoring | PLANNED | — | — | Not implemented |
 | Native engine hand-off | Interchange | PLANNED | — | — | No Unrealistic-Engine importer integration proven |

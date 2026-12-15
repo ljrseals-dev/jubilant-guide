@@ -71,5 +71,5 @@ The Python commands can run without Blender. The last two Blender commands requi
 - Preset option compatibility has been verified on Blender 4.2.23; other Blender versions are not yet covered.
 - No disposable `.blend` fixture is committed; the smoke test generates one in a temporary directory.
 - Blender 4.2.23 extension validation/build, operator execution, and GLB export passed CI.
-- Blender-side round-trip comparison is part of the smoke test. Native engine import remains unverified and is not covered by the Blender smoke test.
+- Blender-side round-trip comparison passed CI on Blender 4.2.23. Native engine import remains unverified and is not covered by the Blender smoke test.
 - The optional glTF-Transform path currently performs validation only.
