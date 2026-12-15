@@ -10,7 +10,8 @@ This repository is **not** the native engine runtime. It is Part C.3 of the Unre
 - `unrealistic_addon/scene_extract.py` — extracts Blender scene data for validation.
 - `unrealistic_addon/operators.py` — validation and GLB export operators with saved-scene, output-path, asset-name, exporter-availability, and export-result checks.
 - `unrealistic_addon/blender_manifest.toml` — canonical Blender 4.2+ extension manifest beside the add-on package entry point. The root manifest is kept in sync as repository metadata.
-- `tools/headless_export.py` — headless entry point that imports this checkout and invokes the export operator.
+- `tools/headless_export.py` — headless entry point for a saved disposable Blender scene.
+- `tools/headless_smoke_test.py` — creates a disposable scene, runs the add-on export operator, and verifies GLB/manifest hashes under Blender.
 - `tests/` — pure-Python unit tests.
 - `.github/workflows/` — Python syntax/unit-test CI.
 
@@ -49,7 +50,13 @@ python -m compileall -q unrealistic_addon tests tools
 python -m unittest discover -s tests -v
 ```
 
-A Blender integration test requires a real disposable fixture scene. See [tests/fixtures/README.md](tests/fixtures/README.md). Until a fixture is present and run in Blender, Blender operator behavior remains **NOT RUN**.
+Run the Blender integration smoke test with Blender 4.2 or newer and its glTF 2.0 exporter available:
+
+```sh
+blender --background --python tools/headless_smoke_test.py
+```
+
+The smoke test creates and removes its own disposable scene and verifies that the add-on writes a GLB and a manifest whose source/output SHA-256 hashes match the files. It does not prove native-engine import or full round-trip equivalence. See [tests/fixtures/README.md](tests/fixtures/README.md) for details.
 
 ## Export behavior and safety
 
@@ -65,7 +72,7 @@ A Blender integration test requires a real disposable fixture scene. See [tests/
 ## Known gaps
 
 - Asset budgets in `unrealistic_addon/core/spec.py` are starter values and have not been reconciled with measured Unrealistic Engine limits.
-- No committed Blender fixture exists yet; headless Blender export and round-trip checks are NOT RUN.
+- Blender smoke test and extension package validation/build have not yet been run in this environment.
 - Export/import round-trip comparison, collision/LOD helpers, optimization pipeline, and native engine hand-off remain planned.
 - No claim is made that the native C++17 engine can import these GLBs yet.
 
