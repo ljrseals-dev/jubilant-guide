@@ -9,10 +9,18 @@ This repository is **not** the native engine runtime. It is Part C.3 of the Unre
 - `unrealistic_addon/core/` — pure-Python asset validation, asset limits, manifest generation, SHA-256 hashing, export presets, and a safe external-process runner.
 - `unrealistic_addon/scene_extract.py` — extracts Blender scene data for validation.
 - `unrealistic_addon/operators.py` — validation and GLB export operators with saved-scene, output-path, asset-name, exporter-availability, and export-result checks.
-- `unrealistic_addon/blender_manifest.toml` — canonical Blender 4.2+ extension manifest beside the add-on package entry point. The root `blender_manifest.toml` is kept in sync as repository metadata. Both declare the existing MIT license.
+- `unrealistic_addon/blender_manifest.toml` — canonical Blender 4.2+ extension manifest beside the add-on package entry point. The root manifest is kept in sync as repository metadata.
 - `tools/headless_export.py` — headless entry point that imports this checkout and invokes the export operator.
 - `tests/` — pure-Python unit tests.
-- `.github/workflows/python-tests.yml` — syntax compilation and unit-test workflow.
+- `.github/workflows/` — Python syntax/unit-test CI.
+
+## Engineering documentation
+
+- [Repository map](docs/REPO_MAP.md) — module responsibilities, data flow, integration boundaries, CI, and known gaps.
+- [Engineering conventions](docs/CONVENTIONS.md) — naming, starter budgets, validation, export, provenance, and safety conventions.
+- [Asset specification](docs/ASSET_SPEC.md) — current starter asset rules; values are not yet engine-verified.
+- [Implementation status](STATUS.md) — evidence ledger and session handoff.
+- [Third-party inventory](THIRD_PARTY.md) — dependencies and license verification status.
 
 ## Blender extension packaging
 
@@ -37,10 +45,9 @@ Install the resulting ZIP in Blender using **Preferences → Get Extensions → 
 Run the pure-Python suite:
 
 ```sh
+python -m compileall -q unrealistic_addon tests tools
 python -m unittest discover -s tests -v
 ```
-
-The GitHub Actions workflow also runs Python bytecode compilation and the unit suite.
 
 A Blender integration test requires a real disposable fixture scene. See [tests/fixtures/README.md](tests/fixtures/README.md). Until a fixture is present and run in Blender, Blender operator behavior remains **NOT RUN**.
 
