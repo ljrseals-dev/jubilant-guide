@@ -1,0 +1,15 @@
+schema_version = "1.0.0"
+id = "unrealistic_addon"
+version = "0.1.0"
+name = "Unrealistic Blender Add-on"
+tagline = "Validate and export assets for Unrealistic Engine"
+maintainer = "Lewis James Seals Jr."
+type = "add-on"
+website = "https://github.com/ljrseals-dev/jubilant-guide"
+tags = ["Import-Export"]
+blender_version_min = "4.2.0"
+license = ["SPDX:MIT"]
+copyright = ["2026 Lewis James Seals Jr."]
+
+[permissions]
+files = "Read projects and write GLB and manifest files locally"
